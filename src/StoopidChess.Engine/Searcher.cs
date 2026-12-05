@@ -709,7 +709,7 @@ public sealed class Searcher
     }
 
     /// <summary>
-    /// Forget what was learnt in the previous game: the evaluation cache.
+    /// Forget what was learned in the previous game: the evaluation cache.
     /// </summary>
     public void NewGame()
     {

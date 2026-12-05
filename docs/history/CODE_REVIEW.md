@@ -16,7 +16,7 @@ followed; each item notes what was done about it.
 1. **Engine and GUI were one assembly with no boundary.** `IChessEngine` mixed three concerns:
    rules (`IsMoveLegal`, `IsCheckmated`, `EditSquare`), search (`StartComputerThinking`,
    `SetMaxDepth`) and persistence (`Serialize`). The GUI called into all of them and the engine
-   called back into the GUI through a delegate and an event marshalled with `Control.Invoke`.
+   called back into the GUI through a delegate and an event marshaled with `Control.Invoke`.
    *Resolved:* split into `StoopidChess.Core` (rules), `StoopidChess.Engine` (evaluation, search,
    UCI), `StoopidChess.Uci` (console) and `StoopidChess.Gui`. The GUI talks to the engine only
    through the UCI text protocol, so any UCI engine can be plugged in.
@@ -33,7 +33,7 @@ followed; each item notes what was done about it.
    `bool doCancelSearch`, and cross-thread UI updates via `Invoke`. *Resolved:* the search takes a
    `CancellationToken` and a `SearchLimits` (depth, nodes, move time, clock); the UCI session runs it
    on a `Task`; the GUI uses `async`/`await` and never touches engine threads.
-5. **Persistence coupled to object layout.** Save games serialised the whole `Position` graph with
+5. **Persistence coupled to object layout.** Save games serialized the whole `Position` graph with
    `BinaryFormatter`, so any change to a private field broke old files (and BinaryFormatter is gone
    from .NET). *Resolved:* save files are JSON holding a FEN and UCI moves, both open standards.
 
@@ -51,7 +51,7 @@ followed; each item notes what was done about it.
 9. **The in-check cache could return the wrong answer.** `MoveGenerator.IsInCheck` cached results
    in a table indexed and verified by the primary hash only, so a 64-bit collision would have let an
    illegal move through. *Fixed:* the cache is gone; attack detection is cheap enough.
-10. **Cancelled searches polluted the transposition table.** When time ran out, `AlphaBeta`
+10. **Canceled searches polluted the transposition table.** When time ran out, `AlphaBeta`
     returned `alpha` from every level, and parents stored those meaningless values as exact or
     lower-bound entries that survived into the next search. *Fixed:* nothing is stored once the
     search has been stopped.
@@ -135,7 +135,7 @@ client and GUI. Everything they reproduced was fixed (commit after `2f9c593`):
     `Position.EditCount`; `Game` also refuses boards that already have moves made on them.
 34. **Unmaking a move did not restore piece-list order**, so move generation order, and therefore
     node counts under a time limit, depended on how a position was reached. *Fixed:* the searcher
-    normalises piece order on its private copy; a test reaches the same position by two move orders
+    normalizes piece order on its private copy; a test reaches the same position by two move orders
     and requires identical node counts.
 35. **The en passant square was recorded after every double push**, so FIDE-identical positions had
     different keys and repetitions were missed. *Fixed:* recorded (and kept from FEN) only when an
@@ -147,8 +147,8 @@ client and GUI. Everything they reproduced was fixed (commit after `2f9c593`):
 38. **A stopped first iteration reported a principal variation inconsistent with the best move.**
 39. **Console arguments such as `bench abc` crashed with a stack trace** instead of the usage text.
 40. **A save file with `"Moves": null` or `"StartFen": null` crashed the GUI.**
-41. **An external engine that failed to initialise was never disposed**, leaking the process; a
-    second engine choice during initialisation orphaned the first client.
+41. **An external engine that failed to initialize was never disposed**, leaking the process; a
+    second engine choice during initialization orphaned the first client.
 42. **An `InfoReceived` handler that threw killed the client's reader thread.**
 43. **Clocks stayed stopped after editing a finished game back into play**; the dragged-piece
     image could reference an empty square after an undo or load.
