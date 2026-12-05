@@ -162,6 +162,44 @@ invariants run over random games; the bench signature pins the search; the UCI s
 dies, or plays an illegal move); and every view is drawn to a bitmap and worked by synthesized events, so the whole
 GUI is tested without a display.
 
+## Invariants a change must not break
+
+The things that are easy to break without a test noticing at once (moved from `CLAUDE.md`).
+
+- **Dependencies point one way:** Core <- Engine <- Play <- Desktop (which also references Core directly), and
+  Uci -> Engine. The two halves of UCI are `Engine/Uci/UciSession` (engine side) and `Play/UciEngineClient` (GUI side).
+- **Core's value types are zero-cost**, and the bench signature and nps prove it. `Square` is a one-byte struct, a1 = 0
+  to h8 = 63, with an implicit conversion to `int` for table lookups and only an explicit one back, so an `int` is never
+  mistaken for a square (`Square.Unchecked` is the internal no-validation constructor for hot paths). `MoveList` holds
+  256 moves inline: pass it by `ref`, keep one per ply (`Searcher`) or per depth (`Perft`). No `int` squares or raw
+  `ulong` sets appear in any public API, Play and the GUI included. There is no colored-piece type; where a caller wants
+  both, it is a `(Color Color, Piece Type)` tuple whose default is an empty square.
+- **`Position` comes only from FEN** and changes only by make/unmake; the GUI edits a Play `BoardSetup` and builds the
+  position from its FEN. `Position` is one partial class in two files: `Position.cs` (the board, make/unmake) and
+  `Position.MoveGeneration.cs` (the legal generator). `Checkers` is worked out once per move
+  and kept in the undo record, so every mutator must leave it right.
+- **`Searcher` searches a clone** of the caller's position. Mate scores are `±(MateScore - ply)` and are converted to
+  node-relative form across the transposition table boundary; a draw scores 0. `Evaluator` is an instance with a 512 KB
+  evaluation cache cleared by `ucinewgame`, and its weights are named constants (docs/EVALUATION.md).
+- **`GameController` is single-threaded**: engine replies continue on the caller's `SynchronizationContext`. The tests
+  drive it on a `ControllerThread`, a single-threaded context of their own, so a reply is handled between a test's steps
+  and never beside them, and `await WaitUntilIdleAsync()` for the engine to finish. A reply is always handled after a
+  yield, never inside the call that started the search (`ConfigureAwaitOptions.ForceYielding`): handled inline, it would
+  start the next search before the first was stored, and the controller would wait on the wrong one (`InstantEngine` in
+  the tests answers that fast every time). Stale replies are dropped by a generation counter.
+- **Desktop** is drawn with SkiaSharp (4.154.0, pinned, with its Linux natives as the no-dependencies build: no
+  fontconfig, only the C and C++ runtimes; paths are built with `SKPathBuilder`, since v4 makes `SKPath`'s own mutators
+  obsolete) in SDL3 windows (ppy.SDL3-CS, natives for every desktop platform in the package), in the Reckless series' look
+  as Amphitheater wears it: `Look/Theme` holds Amphitheater's `src/app/Theme.h` tokens, and `Look/Plates` is a C#
+  translation of reckless-toolkit's `look/LookDrawing.cpp`. The fonts are embedded from `Assets/Fonts` with their OFL
+  licenses. `KeyModifiers.Primary` is Cmd on macOS and Ctrl elsewhere. `Sdl/` is the host and holds no logic: it only
+  calls SDL and the views (Skia draws into a raster bitmap at the window's physical pixels, shown through an SDL streaming
+  texture, with no GL context of the app's own).
+- **The application icon** (the Windows .ico, the window's PNG, the macOS app's .icns) is drawn by `tools/make-icons.py`
+  from `packaging/icon/BlackQueen.svg`, on a rounded square of the board's light color: run it again, and commit what it
+  writes, when either changes. Keep the square's corners circular: macOS 26+ put a superellipse-cornered icon on their
+  gray square.
+
 ## Further reading
 
 - [BITBOARDS.md](BITBOARDS.md): the board and the legal move generator.
