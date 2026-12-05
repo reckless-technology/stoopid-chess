@@ -5,8 +5,8 @@ namespace StoopidChess.Desktop.Look;
 /// <summary>
 /// The series' legend plate, the one drawing every button, choice and lamp in the window is made of. A C# translation
 /// of reckless-toolkit's <c>look/LookDrawing.cpp</c> (<c>DrawButtonPlate</c>, <c>DrawPlateArrow</c>,
-/// <c>DrawPlateLamp</c>) and its metrics in <c>look/LookMetrics.h</c>, Copyright Jonny Reckless, GPLv3 like this
-/// repository; colored as Amphitheater's <c>theme::Buttons()</c> colors its plates.
+/// <c>DrawPlateLamp</c>) and its metrics in <c>look/LookMetrics.h</c>, Copyright Jonny Reckless, GPLv3 only, like
+/// this repository; colored as Amphitheater's <c>theme::Buttons()</c> colors its plates.
 /// </summary>
 internal static class Plates
 {

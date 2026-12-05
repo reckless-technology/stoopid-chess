@@ -234,8 +234,8 @@ also searches no more than three plies deep.
 - **Views** (`Views/`, `Look/`, and `MainView`, `BoardView`, `Dialogs/` beside them) draw on any `SKCanvas` and take
   the app's own pointer, wheel, key and text events, so the suite runs them with no window. The look is a C#
   translation of reckless-toolkit's drawing (`look/LookDrawing.cpp`, `app/MenuBarView.h`, `view/Menu.h`,
-  `view/Dialog.h`; GPLv3, as this repository is), in Amphitheater's colors (`src/app/Theme.h`). The menu bar is drawn
-  on every OS; its shortcuts use the platform's command key, Cmd on macOS and Ctrl elsewhere.
+  `view/Dialog.h`; GPLv3 only, as this repository is), in Amphitheater's colors (`src/app/Theme.h`). The menu bar
+  is drawn on every OS; its shortcuts use the platform's command key, Cmd on macOS and Ctrl elsewhere.
 - **The SDL host** (`Sdl/`) opens the windows, pumps SDL's events into the views, and presents each frame: Skia draws
   into a raster bitmap at the window's physical pixels, which an SDL streaming texture shows - no GL context of the
   app's own, so the GUI runs on any display, a CI runner's included. It also does the native file dialogs (on Linux
@@ -268,7 +268,7 @@ restructuring and the proposals that followed it; the names in them are out of d
 
 ## License
 
-Stoopid Chess is free software, licensed under the **GNU General Public License, version 3** (GPLv3). You may
+Stoopid Chess is free software, licensed under the **GNU General Public License, version 3 only** (GPLv3 only). You may
 redistribute and/or modify it under the terms of that license; it comes with **no warranty**. See the
 [LICENSE](LICENSE) file for the full text, or <https://www.gnu.org/licenses/gpl-3.0.html>.
 
